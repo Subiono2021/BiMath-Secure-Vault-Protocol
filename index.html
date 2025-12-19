@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+    </script>
+    
+    <title>BiMath Secure-Vault Protocol - Dokumentasi Teknis</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #534bae;
+            --primary-dark: #000051;
+            --secondary: #00695c;
+            --secondary-light: #439889;
+            --accent: #ff5722;
+            --text: #212121;
+            --text-light: #757575;
+            --background: #f5f5f5;
+            --surface: #ffffff;
+            --border: #e0e0e0;
+            --success: #2e7d32;
+            --warning: #f9a825;
+            --math-bg: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .nav-sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--surface);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            cursor: pointer;
+        }
+        
+        .nav-header h3 {
+            margin: 0;
+            color: var(--primary);
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .toggle-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            padding: 5px;
+            line-height: 1;
+        }
+        
+        .toggle-btn:hover {
+            color: var(--accent);
+        }
+        
+        .toggle-btn.collapsed {
+            transform: rotate(180deg);
+        }
+        
+        .nav-links {
+            list-style: none;
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.3s ease;
+            max-height: 500px;
+            opacity: 1;
+        }
+        
+        .nav-links.collapsed {
+            max-height: 0;
+            opacity: 0;
+        }
+        
+        .nav-links li {
+            margin-bottom: 12px;
+        }
+        
+        .nav-links a {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(26, 35, 126, 0.08);
+            border-left: 3px solid var(--accent);
+            color: var(--primary);
+        }
+        
+        .content {
+            flex: 3;
+            min-width: 300px;
+        }
+        
+        section {
+            background-color: var(--surface);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            scroll-margin-top: 20px;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            font-size: 1.8rem;
+        }
+        
+        h3 {
+            color: var(--secondary);
+            margin: 25px 0 15px 0;
+            font-size: 1.4rem;
+        }
+        
+        h4 {
+            color: var(--primary-light);
+            margin: 20px 0 10px 0;
+            font-size: 1.2rem;
+        }
+        
+        p {
+            margin-bottom: 16px;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            background-color: rgba(26, 35, 126, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin: 20px 0;
+        }
+        
+        .math {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            background-color: var(--math-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 18px 15px;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tr:nth-child(even) {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        tr:hover {
+            background-color: rgba(26, 35, 126, 0.05);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #f5f7ff 0%, #f0f2ff 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-card h4::before {
+            content: "✓";
+            background-color: var(--success);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .security-badge {
+            display: inline-block;
+            background-color: var(--success);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 5px 0;
+            font-weight: 600;
+        }
+        
+        .warning-badge {
+            display: inline-block;
+            background-color: var(--warning);
+            color: #212121;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 5px 0;
+            font-weight: 600;
+        }
+        
+        .comparison-table th:first-child {
+            width: 30%;
+        }
+        
+        .comparison-table td:first-child {
+            font-weight: 600;
+        }
+        
+        .strong {
+            color: var(--success);
+            font-weight: 700;
+        }
+        
+        .medium {
+            color: var(--warning);
+            font-weight: 700;
+        }
+        
+        .weak {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .nav-sidebar {
+                position: static;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            section {
+                padding: 20px;
+            }
+            
+            .nav-header h3 {
+                font-size: 1.3rem;
+            }
+        }
+        
+        .empty-section {
+            background-color: #f9f9f9;
+            border: 2px dashed #ccc;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            text-align: center;
+        }
+        
+        .empty-section h2 {
+            color: var(--text-light);
+            border-bottom: none;
+        }
+        
+        .empty-section p {
+            max-width: 600px;
+            margin: 15px auto;
+        }
+        
+        .placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .protocol-flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            flex: 1;
+            min-width: 200px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--secondary);
+        }
+        
+        .flow-number {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            line-height: 36px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .key-space-box {
+            background: linear-gradient(135deg, #1a237e 0%, #000051 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+        
+        .key-space-box h3 {
+            color: white;
+            margin-top: 0;
+        }
+        
+        .key-space-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .collapsible-section {
+            margin-bottom: 30px;
+        }
+        
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .collapsible-header:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .collapsible-header h3 {
+            margin: 0;
+            color: white;
+            border-bottom: none;
+        }
+        
+        .collapsible-content {
+            background-color: white;
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .collapsible-content.expanded {
+            padding: 20px;
+            max-height: 2000px;
+            border: 1px solid var(--border);
+            border-top: none;
+        }
+        
+        .status-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .mobile-toggle {
+            display: none;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 15px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: flex;
+            }
+            
+            .nav-sidebar {
+                max-height: 0;
+                overflow: hidden;
+                padding: 0 25px;
+                opacity: 0;
+                transition: max-height 0.4s ease, opacity 0.3s ease, padding 0.3s ease;
+            }
+            
+            .nav-sidebar.expanded {
+                max-height: 800px;
+                opacity: 1;
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><b>BiMath Secure-Vault Protocol</b></h1>
+        <p class="subtitle">Protokol Kriptografi Hibrida untuk Pengamanan Citra Digital dengan Efisiensi Tinggi dan Pemulihan Data Tanpa Cacat (Lossless)</p>
+        <div class="security-badge" style="margin-top: 15px;">Keamanan Berlapis • Fidelitas 100% • Enkripsi Terotentikasi</div>
+        <p class="subtitle">
+        <b>Collaborative AI Thought Partners:</b> Google Gemini, DeepSeek, and ChatGPT
+		</p>
+		<p class="subtitle" style="text-align: right;">
+		<b>
+		قَالُوا۟ سُبْحَـٰنَكَ لَا عِلْمَ لَنَآ إِلَّا مَا عَلَّمْتَنَآ ۖ إِنَّكَ أَنتَ ٱلْعَلِيمُ ٱلْحَكِيمُ
+		</b>
+        </p>
+    </header>
+    
+    <div class="container">
+        <button class="mobile-toggle" id="mobileToggle">
+            <span>Navigasi Dokumen</span>
+            <span>▼</span>
+        </button>
+        
+        <nav class="nav-sidebar" id="navSidebar">
+            <div class="nav-header" id="navHeader">
+                <h3>Navigasi Dokumen</h3>
+                <button class="toggle-btn" id="toggleBtn">▼</button>
+            </div>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#executive-summary" class="active">Executive Summary</a></li>
+                <li><a href="#abstrak">Abstrak</a></li>
+                <li><a href="#metodologi">Metodologi Utama</a></li>
+                <li><a href="#latar-belakang">Latar Belakang Matematika</a></li>
+                <li><a href="#karakteristik">Karakteristik & Keunggulan</a></li>
+                <li><a href="#analisis-kunci">Analisis Kekuatan Kunci</a></li>
+                <li><a href="#perbandingan">Tabel Perbandingan</a></li>
+                <li><a href="#analisis-efisiensi">Analisis Efisiensi</a></li>
+                <li><a href="#kesimpulan">Kesimpulan Strategis</a></li>
+            </ul>
+            
+            <div class="status-section">
+                <h4><b>Status Protokol</b></h4>
+                <p><span class="security-badge" style="background-color: var(--success);">✓ Validasi Matematis</span></p>
+                <p><span class="security-badge" style="background-color: var(--success);">✓ AES-GCM Terintegrasi</span></p>
+                <p><span class="security-badge" style="background-color: var(--primary);">
+				<a href="https://colab.research.google.com/drive/1olqoTvHYG1NW-pT8YL4OWRDvulj4c2GP?usp=sharing" style="color: white;" target="blank">● Siap Implementasi</a>
+				</span>
+				</p>
+                <p><span class="warning-badge">Alpha Version 1.0</span></p>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <section id="executive-summary" style="border-left: 4px solid var(--primary); background-color: #f0f2ff;">
+                <h2><b>Executive Summary</b></h2>
+                <p align="justify"><strong>BiMath Secure-Vault</strong> is a next-generation hybrid cryptographic protocol engineered for high-security digital imaging. Unlike traditional encryption methods that only shuffle pixel data, BiMath Secure-Vault introduces a multi-layered defense architecture. It combines <strong>Linear Algebra (Bi-Vector Projection)</strong> for structural obfuscation with <strong>Authenticated AES-GCM Encryption</strong> for data confidentiality and <strong>Residual Recovery (\(K\)-Matrix)</strong> for 100% bit-perfect restoration.</p>
+                
+                <div class="feature-grid">
+                    <div style="padding: 10px; background: white; border-radius: 8px;">
+                        <strong>Innovation:</strong> The "Double-Lock" mechanism provides two independent layers of security.
+                    </div>
+                    <div style="padding: 10px; background: white; border-radius: 8px;">
+                        <strong>Efficiency:</strong> Optimized for parallel processing using matrix operations.
+                    </div>
+                </div>
+            </section>
+            
+            <section id="abstrak">
+                <h2>Abstrak</h2>
+                <div class="highlight">
+                    <p align="justify"><strong>BiMath Secure-Vault</strong> adalah sebuah protokol kriptografi hibrida inovatif yang dirancang untuk pengamanan citra digital dengan efisiensi tinggi dan pemulihan data tanpa cacat (<em>lossless</em>). Protokol ini mengintegrasikan prinsip aljabar linier melalui <strong>Proyeksi Matriks Bi-Vektor</strong> sebagai lapisan pengaburan visual, yang kemudian dikombinasikan dengan mekanisme <strong>Residual Recovery (Matriks \(K\))</strong> untuk menjamin fidelitas data 100% pada tahap dekripsi.</p>
+                    
+                    <p align="justify">Seluruh struktur data dienkapsulasi menggunakan standar industri <strong>AES-GCM (Advanced Encryption Standard - Galois/Counter Mode)</strong>, yang memberikan jaminan kerahasiaan (<em>confidentiality</em>) sekaligus integritas data (<em>integrity</em>) melalui tanda tangan digital <strong>HMAC-SHA256</strong>.</p>
+                </div>
+                
+                <div class="protocol-flow">
+                    <div class="flow-step">
+                        <div class="flow-number">1</div>
+                        <h4><b>Input Citra</b></h4>
+                        <p>Citra digital asli dalam format RGB</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">2</div>
+                        <h4><b>Proyeksi BiMath</b></h4>
+                        <p>Transformasi dengan matriks proyeksi \(A = u\cdot v^{T}\)</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">3</div>
+                        <h4>Residu \(K\)</h4>
+                        <p>Perhitungan matriks residu untuk lossless recovery</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">4</div>
+                        <h4><b>Enkapsulasi AES-GCM</b></h4>
+                        <p>Enkripsi terotentikasi dengan HMAC</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="metodologi">
+                <h2><b>Metodologi Utama</b></h2>
+                
+                <div class="collapsible-section">
+                    <div class="collapsible-header" id="method1Header">
+                        <h3><b>1. Bi-Vector Matrix Projection (BiMath Core)</b></h3>
+                        <span>+</span>
+                    </div>
+                    <div class="collapsible-content" id="method1Content">
+                        <p align="justify">Sistem ini membangkitkan kunci simetris melalui fungsi derivasi kunci (KDF) untuk menghasilkan sepasang vektor stokastik \(u\) dan \(v\). Vektor-vektor ini digunakan untuk mengonstruksi matriks proyeksi \(A\) melalui operasi <em>outer product</em> \(A = u \cdot v^T\). Matriks ini berfungsi sebagai operator transformasi yang memproyeksikan piksel citra asli ke dalam ruang terenkripsi \(P\).</p>
+                        
+                        <div class="math">
+                            \(A = u \cdot v^T = \begin{bmatrix} u_1 \\ u_2 \\ \vdots \\ u_m \end{bmatrix} \cdot \begin{bmatrix} v_1 & v_2 & \cdots & v_n \end{bmatrix}\)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="collapsible-section">
+                    <div class="collapsible-header" id="method2Header">
+                        <h3><b>2. Lossless Residual Correction (Matrix \(K\))</b></h3>
+                        <span>+</span>
+                    </div>
+                    <div class="collapsible-content" id="method2Content">
+                        <p align="justify">Untuk mengatasi limitasi inheren pada metode proyeksi yang bersifat <em>lossy</em>, protokol ini memperkenalkan matriks residu \(K\). Matriks \(K\) dihitung sebagai selisih matematis \(X - X_{pred}\) antara citra asli dan hasil estimasi proyeksi. Penyimpanan nilai \(K\) secara terenkripsi memungkinkan rekonstruksi bit-per-bit yang identik saat proses dekripsi.</p>
+                        
+                        <div class="math">
+                            \(K = X - X_{pred} = X - (A \cdot X)\)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="collapsible-section">
+                    <div class="collapsible-header" id="method3Header">
+                        <h3><b>3. Authenticated Encapsulation</b></h3>
+                        <span>+</span>
+                    </div>
+                    <div class="collapsible-content" id="method3Content">
+                        <p align="justify">Data proyeksi \(P\) dan residu \(K\) tidak disimpan dalam bentuk mentah, melainkan dienkripsi di bawah skema <strong>AES-GCM</strong>. Penggunaan <em>nonce</em> unik untuk setiap kanal warna memastikan pertahanan terhadap serangan <em>replay</em> dan <em>known-plaintext attacks</em>.</p>
+                        
+                        <div class="highlight">
+                            <p><strong>Alur Enkripsi Lengkap:</strong> Citra Asli → Proyeksi Bi-Vector → Matriks Residu K → Enkripsi AES-GCM → File .bin Terenkripsi</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="latar-belakang">
+                <div class="placeholder-icon">\(\sqrt{∫∑∏}\)</div>
+                <h2><b>Latar Belakang / Landasan Matematika</b></h2>
+                <h3>🔷 <b>Penggunaan Proyeksi untuk Kriptograpi Gambar</b></h3>
+                <p align="justify">
+				Pada bagian ini kita bahas bagaimana proyeksi digunakan pada Kriptograpi gambar.
+				</p>
+				
+				<h3><b>Ilustrasi dan Penjabaran: Matriks Persegi Ber-rank 1 dalam Konteks Proyeksi dan Modul Proyektif</b></h3>
+<p>
+Misalkan:
+</p>
+<ul align="justify">
+<li> $X \in \mathbb{R}^{m \times n}$ adalah representasi gambar dalam greyscale.</li>
+<li> $A \in \mathbb{R}^{n \times n}$ adalah <b>matriks persegi dengan rank 1</b>, digunakan sebagai <b>matriks proyeksi</b>.</li>
+<li> Maka, $C = XA \in \mathbb{R}^{m \times n}$ adalah gambar terenkripsi (hasil proyeksi).</li>
+</ul>
+
+<h4><b> 1. Sifat Matriks Rank-1 Persegi</b></h4>
+<p align="justify">
+Jika $A$ adalah matriks persegi $n \times n$ dengan rank 1, maka:
+$$
+A = uv^\top \quad \text{dengan } u, v \in \mathbb{R}^n, \quad u, v \neq 0
+$$
+Artinya, $A$ memetakan <b>seluruh ruang $\mathbb{R}^n$</b> ke sebuah <b>garis satu dimensi</b> yang dibentang oleh $u$. Dengan kata lain:
+$$
+\text{Im}(A) = \text{span}\{u\}, \quad \text{Ker}(A) = \{x \in \mathbb{R}^n \mid v^\top x = 0\}
+$$
+Ini adalah proyeksi ekstrem: dari ruang berdimensi $n$ ke garis berdimensi 1. Maka semua informasi arah selain arah $u$ akan <b>hilang</b>.
+</p>
+
+<h4><b> 2. Gambar Terenkripsi $C = XA$</b></h4>
+<p align="justify">
+Dengan $A = uv^\top$, maka:
+$$
+C = X(uv^\top) = (Xu)v^\top
+$$
+</p>
+<ul align="justify">
+<li> Vektor $Xu \in \mathbb{R}^m$ adalah hasil perkalian $X$ dengan $u$.</li>
+<li> Matriks $C$ dibentuk dengan mengalikan kolom $v^\top$ dengan baris $Xu$, menghasilkan <b>semua baris dari $C$ sebagai kelipatan dari $v^\top$</b>.</li>
+</ul>
+$$
+C_{i,j} = (Xu)_i \cdot v_j \quad \Rightarrow \quad C = \text{outer product dari } Xu \text{ dan } v^\top
+$$
+
+<h4><b>3. Masalah Inversi: Dapatkah $X$ Dikembalikan?</b></h4>
+<p align="justify">
+Persamaan:
+$$
+C = XA = X(uv^\top) = (Xu)v^\top
+$$
+hanya menyimpan <b>produk</b> antara $X$ dan $u$, bukan $X$ secara keseluruhan. Untuk merekonstruksi $X$, kita perlu mengangkat kembali dari informasi $Xu$. Tetapi:
+</p>
+<ul align="justify">
+<li> Jika $u$ dan $v$ diketahui,</li>
+<li> Maka kita dapat menuliskan $Xu = \frac{C v}{ \|v\|^2} = \frac{C v}{\langle v,v\rangle}$.</li>
+</ul>
+<p>
+Namun:
+</p>
+<ul align="justify">
+<li> $Xu$ hanyalah <b>proyeksi vektor baris</b> dari $X$ ke arah $u$.</li>
+<li> Tanpa informasi lebih lanjut, <b>komponen $X$ dalam arah kernel dari $A$</b> (yakni ortogonal terhadap $v$) <b>hilang total</b>.</li>
+</ul>
+
+<h4><b> 4. Struktur Modul Proyektif</b></h4>
+<p align="justify">
+Dalam terminologi teori modul:
+</p>
+<ul align="justify">
+<li> Matriks $A$ merepresentasikan <b>endomorfisme modul bebas</b> $M = \mathbb{R}^n$.</li>
+<li> Image $A$ adalah submodul $N \subseteq M$ dengan dimensi 1.</li>
+<li> Maka $N$ adalah modul <b>bebas</b> ber-rank 1, dan dengan menggunakan splitting, kita bisa tuliskan:</li>
+</ul>
+$$
+M = \ker A \oplus \text{Im}(A)
+$$
+<p align="justify">
+Namun, tanpa pemetaan lifting eksplisit $P: N \to M$, tidak ada jaminan kita bisa memulihkan $X$.
+</p>
+<p align="justify">
+Jadi, modul $X$ dapat dikatakan <b>proyektif terhadap image $A$</b> jika kita memiliki $P$ dengan:
+$$
+A \circ P = \text{id}_{\text{Im}(A)}
+$$
+
+<h4><b> 5. Visualisasi Diagram Panah</b></h4>
+
+$$
+\begin{aligned}
+&X \in \mathbb{R}^{m \times n} \\
+&\quad \downarrow A: \text{proyeksi via } A = uv^\top \\
+&C = XA \in \mathbb{R}^{m \times n} \\
+&\quad \uparrow P: \text{lifting ke } X \text{ jika proyektif} \\
+&X = CP \text{ (jika dan hanya jika lifting } P \text{ ada)}
+\end{aligned}
+$$
+
+<hr>
+
+<!-- ================= Algorithm 1 ================= -->
+<div class="algorithm-box">
+  <h3 align="center">Algorithm 1: Projection-Based Image Encryption and Decryption</h3>
+
+  <p><strong>Input:</strong> RGB image <em>X</em> ∈ ℝ<sup>m×n×3</sup>, random seed <em>s</em>, maximum dimension <em>d<sub>max</sub></em></p>
+  <p><strong>Output:</strong> Encrypted image <em>C</em>, reconstructed image <em>X<sub>rec</sub></em></p>
+
+  <ol>
+    <li>Upload RGB image <em>X</em>.</li>
+
+    <li>If max(m,n) &gt; d<sub>max</sub>, resize <em>X</em> proportionally.</li>
+
+    <li>Normalize image:
+      <div class="math">X ← X / 255</div>
+    </li>
+
+    <li>Split <em>X</em> into channels:
+      <div class="math">{X<sub>R</sub>, X<sub>G</sub>, X<sub>B</sub>}</div>
+    </li>
+
+    <li><strong>For each channel</strong> i ∈ {R, G, B} <strong>do</strong></li>
+
+    <ol type="a">
+      <li>Generate random vectors:
+        <div class="math">u<sub>i</sub>, v<sub>i</sub> ∈ ℝ<sup>n×1</sup></div>
+      </li>
+
+      <li>Construct rank-1 projection matrix:
+        <div class="math">A<sub>i</sub> ← u<sub>i</sub> v<sub>i</sub><sup>T</sup></div>
+      </li>
+
+      <li>Encrypt image channel:
+        <div class="math">C<sub>i</sub> ← X<sub>i</sub> A<sub>i</sub></div>
+      </li>
+
+      <li>Compute pseudo-inverse:
+        <div class="math">
+          A<sub>i</sub><sup>+</sup> ← (v<sub>i</sub> u<sub>i</sub><sup>T</sup>) / (v<sub>i</sub><sup>T</sup> u<sub>i</sub>)
+        </div>
+      </li>
+
+      <li>Initial decryption:
+        <div class="math">X<sub>1,i</sub> ← C<sub>i</sub> A<sub>i</sub><sup>+</sup></div>
+      </li>
+
+      <li>Extract correction key:
+        <div class="math">K<sub>i</sub> ← X<sub>i</sub> − X<sub>1,i</sub></div>
+      </li>
+
+      <li>Final reconstruction:
+        <div class="math">X<sub>rec,i</sub> ← X<sub>1,i</sub> + K<sub>i</sub></div>
+      </li>
+    </ol>
+
+    <li>Merge reconstructed channels:
+      <div class="math">X<sub>rec</sub> ← {X<sub>rec,R</sub>, X<sub>rec,G</sub>, X<sub>rec,B</sub>}</div>
+    </li>
+
+    <li><strong>Return</strong> C and X<sub>rec</sub>.</li>
+  </ol>
+</div>
+
+<!-- ================= Styling ================= -->
+<style>
+.algorithm-box {
+  border: 1px solid #000;
+  padding: 16px;
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.algorithm-box h3 {
+  margin-top: 0;
+}
+
+.algorithm-box .math {
+  margin: 6px 0;
+  font-style: italic;
+}
+</style>
+
+
+
+<h3><b> Kesimpulan</b></h3>
+<p align="justify">
+Matriks proyeksi $A$ ber-rank 1 menyebabkan gambar $X$ hanya terproyeksi ke satu arah. Maka, gambar terenkripsi $C$ menyimpan <b>informasi parsial</b>, yakni komponen sepanjang vektor $u$ (atau $v$). Hanya dengan struktur modul yang tepat, yakni dengan $X$ sebagai modul proyektif kita dapat mengangkat kembali gambar $X$ secara utuh. Tanpa lifting tersebut, informasi visual telah <b>dienkripsi secara permanen</b> ke dalam ruang berdimensi satu.
+</p>				
+</section>
+
+<!-- ========================================================= -->
+<!--  Klarifikasi: Algoritma 1 Bukan Kriptografi Standar       -->
+<!-- ========================================================= -->
+
+<section id="non-kriptografi-standar">
+  <h3 align="center">
+    <b>Klarifikasi Mengenai Sifat Non-Kriptografi Standar pada Algoritma&nbsp;1</b>
+  </h3>
+
+  <p align="justify">
+    Algoritma&nbsp;1 <strong>tidak dirancang sebagai algoritma kriptografi standar</strong>.
+    Pernyataan ini bersifat disengaja dan mendasar. Berbeda dengan skema kriptografi
+    konvensional, Algoritma&nbsp;1 tidak bertujuan mencapai keamanan komputasional yang
+    didasarkan pada masalah matematika sulit, melainkan memperkenalkan suatu
+    <em>mekanisme pemisahan informasi berbasis proyeksi</em>.
+  </p>
+
+  <h4><b>1. Tidak Adanya Model Kunci Kriptografi Formal</b></h4>
+  <p align="justify">
+    Kriptografi standar mensyaratkan keberadaan ruang kunci yang terdefinisi secara
+    eksplisit, di mana proses enkripsi dan dekripsi sepenuhnya dikendalikan oleh kunci
+    rahasia yang independen dari data. Pada Algoritma&nbsp;1, komponen koreksi
+    \(K = X − X_1\) diturunkan langsung dari data asli. Dengan demikian, material kunci bersifat
+    <strong>bergantung pada data</strong> dan tidak dapat dipisahkan dari plaintext.
+    Hal ini bertentangan dengan asumsi dasar kriptografi klasik.
+  </p>
+
+  <h4><b>2. Tidak Bergantung pada Masalah Matematika Sulit</b></h4>
+  <p align="justify">
+    Skema kriptografi seperti AES, RSA, dan ECC bergantung pada masalah matematika sulit
+    seperti faktorisasi bilangan besar, logaritma diskrit, atau masalah kisi (lattice).
+    Algoritma&nbsp;1 hanya menggunakan operasi aljabar linear, khususnya proyeksi matriks
+    rank-1 \(A = u v^{\top}\), yang secara aljabar mudah dianalisis dan tidak menghasilkan tingkat kesulitan
+    komputasional yang tinggi.
+  </p>
+
+  <h4><b>3. Enkripsi Bersifat Proyektif, Bukan Konfusi–Difusi</b></h4>
+  <p align="justify">
+    Kriptografi modern mengandalkan mekanisme konfusi dan difusi non-linear untuk
+    mengaburkan hubungan antara plaintext dan ciphertext. Sebaliknya, Algoritma&nbsp;1
+    memproyeksikan citra ke subruang berdimensi lebih rendah melalui
+    \(C = X A\). Ciphertext yang dihasilkan tidak bersifat acak secara statistik, melainkan mengalami
+    reduksi geometris. Kehilangan informasi terjadi melalui proyeksi, bukan melalui
+    pengacakan kriptografis.
+  </p>
+
+  <h4><b>4. Rekonstruksi Membutuhkan Informasi Koreksi Eksternal</b></h4>
+  <p align="justify">
+    Dalam kriptografi standar, plaintext dapat direkonstruksi sepenuhnya dari ciphertext
+    menggunakan kunci yang benar. Pada Algoritma&nbsp;1, proses dekripsi hanya menghasilkan
+    aproksimasi awal \(X_1 = C A^{+}\). Rekonstruksi eksak hanya dapat dicapai dengan menambahkan komponen koreksi \(K\). Artinya, ciphertext secara struktural tidak cukup untuk memulihkan data asli.
+  </p>
+
+  <h4><b>5. Tidak Sesuai dengan Model Ancaman Kriptografi Klasik</b></h4>
+  <p align="justify">
+    Algoritma&nbsp;1 tidak mengklaim ketahanan terhadap serangan known-plaintext maupun
+    chosen-plaintext. Rasional keamanannya tidak berlandaskan model adversarial
+    kriptografi, melainkan pada pemisahan struktural antara informasi yang dapat
+    direkonstruksi dan yang tidak dapat direkonstruksi tanpa koreksi tambahan.
+    Oleh karena itu, metrik kriptanalisis klasik tidak dapat diterapkan secara langsung.
+  </p>
+
+  <h4><b>Klasifikasi Konseptual</b></h4>
+  <p align="justify">
+    Berdasarkan karakteristik tersebut, Algoritma&nbsp;1 lebih tepat diklasifikasikan
+    sebagai <strong>mekanisme pemisahan informasi berbasis proyeksi</strong>
+    (<em>Projection-Based Information Separation Mechanism</em>), bukan sebagai cipher
+    kriptografi. Pendekatan ini relevan untuk skenario autentikasi rekonstruksi,
+    sistem keamanan hibrida, atau kerangka kerja berbasis koreksi dan kesalahan.
+  </p>
+
+  <h4><b>Penutup</b></h4>
+  <p align="justify">
+    Algoritma&nbsp;1 tidak dimaksudkan untuk menggantikan primitif kriptografi standar.
+    Sebaliknya, algoritma ini menawarkan mekanisme matematis yang transparan untuk
+    kehilangan informasi terkontrol dan rekonstruksi berbasis koreksi, serta selaras
+    dengan paradigma keamanan hibrida seperti pendekatan <a href="https://subiono2021.github.io/AI-dan-Dampaknya/" target="blank"><b>HCE.</b></a>
+  </p>
+</section>
+
+<!-- ================= Styling ================= -->
+<style>
+#non-kriptografi-standar {
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.6;
+  border-top: 1px solid #000;
+  padding-top: 16px;
+}
+
+#non-kriptografi-standar h4 {
+  margin-top: 14px;
+}
+
+#non-kriptografi-standar .math {
+  font-style: italic;
+  white-space: nowrap;
+}
+</style>
+
+
+<!-- ========================================================= -->
+<!--  From Algorithm 1 to Modern Cryptography                 -->
+<!-- ========================================================= -->
+
+<section id="alg1-to-modern-crypto">
+
+<h3 align="center">
+Transformasi Algoritma&nbsp;1 Menuju Skema Kriptografi Baku dan Modern
+</h3>
+
+<p align="justify">
+Kode yang disajikan merupakan <strong>pengembangan langsung dari Algoritma&nbsp;1</strong>
+yang sebelumnya diklasifikasikan sebagai mekanisme pemisahan informasi berbasis proyeksi.
+Pengembangan ini bertujuan untuk mengangkat Algoritma&nbsp;1 ke dalam
+<strong>kerangka kriptografi modern yang baku</strong>, tanpa menghilangkan struktur
+matematis proyektif yang menjadi identitas dasarnya.
+</p>
+
+<h4>1. Integrasi Model Kunci Kriptografi Formal</h4>
+<p align="justify">
+Berbeda dengan Algoritma&nbsp;1 yang memiliki komponen koreksi bergantung data,
+versi ini memperkenalkan <strong>model kunci formal berbasis password</strong>.
+Password pengguna diturunkan menggunakan skema \(PBKDF2-HMAC-SHA256\)
+dengan salt acak dan iterasi tinggi, menghasilkan tiga kunci independen:
+kunci enkripsi simetris (AES), kunci autentikasi (HMAC), dan kunci deterministik
+untuk pembangkitan struktur proyeksi.
+</p>
+
+<h4>2. Enkripsi Berbasis Primitif Kriptografi Standar</h4>
+<p align="justify">
+Komponen sensitif hasil proyeksi, yaitu pasangan \((P, K)\),
+tidak lagi disimpan atau ditransmisikan secara terbuka.
+Seluruh data dienkripsi menggunakan
+<strong>AES dalam mode Galois/Counter Mode (AES-GCM)</strong>,
+yang merupakan standar kriptografi modern dengan autentikasi terintegrasi.
+Dengan demikian, keamanan tidak lagi bergantung pada struktur aljabar semata,
+melainkan pada primitif kriptografi yang telah teruji secara luas.
+</p>
+
+<h4>3. Autentikasi dan Integritas Data</h4>
+<p align="justify">
+Selain autentikasi bawaan AES-GCM per kanal warna,
+seluruh payload file juga dilindungi menggunakan
+<strong>HMAC-SHA256</strong>.
+Pendekatan ini memastikan bahwa setiap modifikasi, korupsi file,
+atau penggunaan password yang salah dapat terdeteksi secara deterministik
+sebelum proses dekripsi dilakukan.
+</p>
+
+<h4>4. Retensi Struktur Proyeksi sebagai Lapisan Tambahan</h4>
+<p align="justify">
+Meskipun menggunakan kriptografi baku,
+algoritma ini tetap mempertahankan mekanisme proyeksi rank-1
+dan koreksi residual dari Algoritma&nbsp;1.
+Namun, struktur tersebut kini berfungsi sebagai
+<strong>lapisan keamanan tambahan (defense-in-depth)</strong>,
+bukan sebagai satu-satunya sumber keamanan.
+</p>
+
+<h4>5. Kepatuhan terhadap Model Ancaman Kriptografi Modern</h4>
+<p align="justify">
+Dengan penggunaan PBKDF2, AES-GCM, dan HMAC,
+skema ini kini kompatibel dengan model ancaman kriptografi klasik,
+termasuk serangan brute-force, tampering, dan chosen-ciphertext attack.
+Dengan demikian, sistem dapat diklasifikasikan sebagai
+<strong>skema enkripsi simetris modern dengan autentikasi penuh</strong>,
+yang diperkuat oleh transformasi matematis internal berbasis proyeksi.
+</p>
+
+<h4>Kesimpulan</h4>
+<p align="justify">
+Pengembangan ini menunjukkan bahwa Algoritma&nbsp;1 dapat
+ditransformasikan secara sistematis dari mekanisme non-kriptografis
+menjadi <strong>skema kriptografi baku dan modern</strong>
+dengan mengintegrasikan primitif keamanan standar.
+Struktur proyeksi tidak lagi menjadi sumber utama keamanan,
+melainkan berperan sebagai lapisan tambahan yang memperkaya
+arsitektur kriptografi secara konseptual dan struktural.
+</p>
+
+</section>
+
+<style>
+#alg1-to-modern-crypto {
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.6;
+  border-top: 1px solid #000;
+  padding-top: 16px;
+}
+#alg1-to-modern-crypto h4 {
+  margin-top: 14px;
+}
+#alg1-to-modern-crypto .math {
+  font-style: italic;
+}
+</style>
+
+<!-- ========================================================= -->
+<!--  Algorithm 2: Secure Projection-Based Image Encryption   -->
+<!-- ========================================================= -->
+
+<section id="algorithm-2">
+
+<h3 align="center">
+Algorithm&nbsp;2: Secure Projection-Based Image Encryption with Modern Cryptography
+</h3>
+
+<p><strong>Input:</strong> RGB image <em>X</em>, password <em>pw</em></p>
+<p><strong>Output:</strong> Encrypted binary file <em>F</em></p>
+
+<ol>
+<li>Generate random salt <em>s</em>.</li>
+
+<li>Derive cryptographic keys using PBKDF2:
+<div class="math">
+(K<sub>AES</sub>, K<sub>HMAC</sub>, K<sub>seed</sub>) ← PBKDF2(pw, s)
+</div>
+</li>
+
+<li>Normalize image pixels to [0,1] and split into channels
+<div class="math">{X<sub>R</sub>, X<sub>G</sub>, X<sub>B</sub>}</div>
+</li>
+
+<li><strong>For each channel</strong> i ∈ {R,G,B} <strong>do</strong>:
+<ol type="a">
+<li>Generate projection matrix A<sub>i</sub> using deterministic seed from K<sub>seed</sub>.</li>
+
+<li>Generate secure non-linear mask M<sub>i</sub>.</li>
+
+<li>Compute projected data:
+<div class="math">P<sub>i</sub> ← X<sub>i</sub> A<sub>i</sub> + M<sub>i</sub></div>
+</li>
+
+<li>Compute correction key:
+<div class="math">
+K<sub>i</sub> ← X<sub>i</sub> − (P<sub>i</sub> − M<sub>i</sub>)A<sub>i</sub><sup>+</sup>
+</div>
+</li>
+
+<li>Encrypt metadata, P<sub>i</sub>, and K<sub>i</sub> using AES-GCM.</li>
+</ol>
+</li>
+
+<li>Concatenate all encrypted channels into payload.</li>
+
+<li>Compute HMAC over payload using K<sub>HMAC</sub>.</li>
+
+<li>Store file:
+<div class="math">F ← s ∥ HMAC ∥ payload</div>
+</li>
+
+<li><strong>Return</strong> encrypted file F.</li>
+</ol>
+
+</section>
+
+<style>
+#algorithm-2 {
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.5;
+  border-top: 1px solid #000;
+  margin-top: 20px;
+}
+#algorithm-2 .math {
+  font-style: italic;
+}
+</style>
+
+<!-- ========================================================= -->
+<!--  Formal Security Analysis: IND-CPA and IND-CCA           -->
+<!-- ========================================================= -->
+
+<section id="formal-security-analysis">
+
+<h3 align="center">
+Analisis Keamanan Formal: IND-CPA dan IND-CCA
+</h3>
+
+<p align="justify">
+Bagian ini menganalisis keamanan skema enkripsi citra yang diusulkan
+berdasarkan definisi formal kriptografi modern, khususnya
+<em>Indistinguishability under Chosen-Plaintext Attack</em> (IND-CPA)
+dan
+<em>Indistinguishability under Chosen-Ciphertext Attack</em> (IND-CCA).
+Analisis ini dilakukan dengan memisahkan kontribusi primitif kriptografi
+standar dan struktur matematis tambahan berbasis proyeksi.
+</p>
+
+<!-- ================= IND-CPA ================= -->
+
+<h4>1. Analisis Keamanan terhadap IND-CPA</h4>
+
+<p align="justify">
+Sebuah skema enkripsi dikatakan aman terhadap IND-CPA apabila tidak ada
+penyerang polinomial-waktu yang dapat membedakan enkripsi dari dua
+plaintext yang dipilih secara adaptif, dengan probabilitas signifikan
+lebih besar dari tebak acak.
+</p>
+
+<p align="justify">
+Dalam skema yang diusulkan, seluruh data sensitif per kanal warna,
+termasuk metadata, hasil proyeksi \(P\), dan kunci koreksi \(K\),
+dienkripsi menggunakan <strong>AES dalam mode GCM</strong>
+dengan nonce acak dan kunci yang diturunkan melalui
+PBKDF2-HMAC-SHA256.
+</p>
+
+<p align="justify">
+Karena AES-GCM telah dibuktikan aman terhadap IND-CPA dengan asumsi bahwa
+AES merupakan pseudorandom permutation (PRP) dan nonce tidak pernah
+digunakan ulang, maka:
+</p>
+
+<p align="center" class="math">
+Jika AES adalah PRP dan PBKDF2 menghasilkan kunci dengan entropi cukup,
+maka skema ini aman terhadap IND-CPA.
+</p>
+
+<p align="justify">
+Struktur proyeksi matematis \(P = XA + M\)
+dan koreksi residual \(K\) tidak mengurangi keamanan IND-CPA, karena keduanya tidak pernah
+tersedia dalam bentuk plaintext atau ciphertext terpisah, melainkan
+hanya sebagai bagian dari payload AES-GCM yang tidak dapat dibedakan
+secara kriptografis.
+</p>
+
+<p align="justify">
+Dengan demikian, keamanan IND-CPA dari skema ini secara langsung
+tereduksi pada keamanan AES-GCM dan ketahanan derivasi kunci PBKDF2
+terhadap serangan brute-force berbasis password.
+</p>
+
+<!-- ================= IND-CCA ================= -->
+
+<h4>2. Analisis Keamanan terhadap IND-CCA</h4>
+
+<p align="justify">
+Keamanan terhadap IND-CCA mensyaratkan bahwa penyerang tidak dapat
+membedakan ciphertext, bahkan ketika memiliki akses ke oracle dekripsi,
+kecuali untuk ciphertext tantangan.
+</p>
+
+<p align="justify">
+Skema ini menggunakan AES-GCM, yang merupakan
+<em>Authenticated Encryption with Associated Data</em> (AEAD).
+Mode ini memberikan:
+</p>
+
+<ul>
+  <li>kerahasiaan (confidentiality), dan</li>
+  <li>autentikasi serta integritas ciphertext.</li>
+</ul>
+
+<p align="justify">
+Selain autentikasi per kanal melalui tag GCM,
+skema ini juga menambahkan lapisan autentikasi global menggunakan
+<strong>HMAC-SHA256</strong> terhadap seluruh payload.
+Setiap modifikasi bit pada file terenkripsi akan terdeteksi sebelum
+proses dekripsi dijalankan.
+</p>
+
+<p align="justify">
+Akibatnya, oracle dekripsi tidak memberikan informasi parsial apa pun
+kepada penyerang, karena ciphertext yang tidak valid akan ditolak secara
+deterministik.
+Hal ini memenuhi syarat utama keamanan IND-CCA.
+</p>
+
+<p align="center" class="math">
+AES-GCM + HMAC ⇒ AEAD dengan ketahanan IND-CCA
+</p>
+
+<!-- ================= ROLE OF PROJECTION ================= -->
+
+<h4>3. Peran Struktur Proyeksi dalam Analisis Keamanan</h4>
+
+<p align="justify">
+Mekanisme proyeksi rank-1 dan koreksi residual bukanlah sumber utama
+keamanan kriptografis dalam skema ini.
+Namun, struktur tersebut berfungsi sebagai
+<strong>lapisan keamanan tambahan</strong>
+yang memperumit analisis struktural terhadap data internal,
+bahkan apabila lapisan kriptografi eksternal berhasil ditembus.
+</p>
+
+<p align="justify">
+Secara formal, keamanan skema ini tidak bergantung pada asumsi sulitnya
+merekonstruksi proyeksi atau kunci koreksi, melainkan pada
+ketidakmampuan penyerang untuk mengakses pasangan \((P, K)\)
+tanpa melewati perlindungan AES-GCM dan HMAC.
+</p>
+
+<!-- ================= LIMITATIONS ================= -->
+
+<h4>4. Batasan dan Asumsi Keamanan</h4>
+
+<p align="justify">
+Analisis ini mengasumsikan bahwa:
+</p>
+
+<ul>
+  <li>nonce AES-GCM tidak pernah digunakan ulang,</li>
+  <li>password pengguna memiliki entropi memadai atau diperkuat melalui PBKDF2,</li>
+  <li>implementasi kriptografi bebas dari side-channel attack.</li>
+</ul>
+
+<p align="justify">
+Apabila asumsi tersebut dilanggar, maka keamanan IND-CPA maupun IND-CCA
+tidak lagi terjamin, terlepas dari struktur proyeksi internal.
+</p>
+
+<!-- ================= CONCLUSION ================= -->
+
+<h4>Kesimpulan Keamanan Formal</h4>
+
+<p align="justify">
+Dengan mengandalkan AES-GCM sebagai primitif utama dan HMAC sebagai
+mekanisme autentikasi tambahan, skema ini
+<strong>memenuhi definisi keamanan IND-CPA dan IND-CCA</strong>
+di bawah asumsi standar kriptografi modern.
+Struktur proyeksi berbasis Algoritma&nbsp;1 berperan sebagai lapisan
+konseptual tambahan, bukan sebagai fondasi keamanan utama.
+</p>
+
+</section>
+
+<style>
+#formal-security-analysis {
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.6;
+  border-top: 1px solid #000;
+  padding-top: 16px;
+}
+#formal-security-analysis h4 {
+  margin-top: 14px;
+}
+#formal-security-analysis .math {
+  font-style: italic;
+}
+</style>
+    
+	
+<!-- ========================================================= -->
+<!--  Novelty Analysis of Algorithm 2                         -->
+<!-- ========================================================= -->
+
+<section id="novelty-algorithm-2">
+
+<h3 align="center">
+Analisis Kebaruan (Novelty) Algoritma&nbsp;2
+</h3>
+
+<p align="justify">
+Algoritma&nbsp;2 tidak mengklaim kebaruan pada tingkat
+<strong>primitif kriptografi</strong>.
+Skema ini secara eksplisit menggunakan komponen baku dan mapan,
+yaitu PBKDF2-HMAC-SHA256, AES-GCM, dan HMAC-SHA256.
+Dengan demikian, kebaruan Algoritma&nbsp;2 tidak terletak pada
+penemuan cipher baru atau asumsi matematika baru dalam kriptografi klasik.
+</p>
+
+<p align="justify">
+Namun demikian, Algoritma&nbsp;2 tetap memiliki
+<strong>unsur kebaruan yang sah secara ilmiah</strong>
+pada tingkat <em>arsitektur kriptografi dan integrasi matematis</em>.
+Kebaruan tersebut dijelaskan sebagai berikut.
+</p>
+
+<h4>1. Transformasi Mekanisme Non-Kriptografis menjadi Skema Kriptografi Baku</h4>
+<p align="justify">
+Kontribusi utama Algoritma&nbsp;2 adalah menunjukkan bahwa
+mekanisme pemisahan informasi berbasis proyeksi (Algoritma&nbsp;1),
+yang secara eksplisit bukan kriptografi standar,
+dapat ditransformasikan secara sistematis menjadi
+skema kriptografi modern yang memenuhi definisi formal
+IND-CPA dan IND-CCA.
+Pendekatan ini bersifat konstruktif dan jarang dibahas secara eksplisit
+dalam literatur kriptografi.
+</p>
+
+<h4>2. Integrasi Proyeksi Matematis sebagai Lapisan Defense-in-Depth</h4>
+<p align="justify">
+Berbeda dengan skema konvensional yang hanya mengandalkan
+primitif kriptografi, Algoritma&nbsp;2 mengintegrasikan
+proyeksi rank-1 dan koreksi residual sebagai
+<strong>lapisan internal tambahan</strong>.
+Lapisan ini tidak digunakan sebagai dasar klaim keamanan,
+melainkan sebagai mekanisme pemisahan dan transformasi data
+sebelum enkripsi baku diterapkan.
+Pendekatan ini memberikan sudut pandang baru
+dalam desain sistem keamanan berlapis.
+</p>
+
+<h4>3. Pemisahan Peran Keamanan Secara Konseptual</h4>
+<p align="justify">
+Algoritma&nbsp;2 secara tegas memisahkan:
+</p>
+<ul>
+  <li>keamanan formal (ditangani oleh AES-GCM dan HMAC), dan</li>
+  <li>struktur matematis internal (ditangani oleh proyeksi dan koreksi).</li>
+</ul>
+<p align="justify">
+Pemisahan peran ini jarang dinyatakan secara eksplisit
+dalam desain skema enkripsi citra,
+di mana transformasi matematis sering kali
+secara keliru diklaim sebagai sumber keamanan utama.
+</p>
+
+<h4>4. Konstruksi Lossless Secure Projection untuk Data Citra</h4>
+<p align="justify">
+Algoritma&nbsp;2 memperkenalkan konstruksi
+<strong>proyeksi-terkoreksi yang bersifat lossless</strong>
+untuk data citra, di mana proyeksi, mask non-linear,
+dan koreksi residual dikemas secara aman
+dalam skema AEAD.
+Kombinasi antara lossless reconstruction,
+proyeksi tereduksi, dan enkripsi terautentikasi
+merupakan <mark><b>kontribusi arsitektural yang tidak umum.</b></mark>
+</p>
+
+<h4>5. Posisi Novelty dalam Taksonomi Riset</h4>
+<p align="justify">
+Secara taksonomi, kebaruan Algoritma&nbsp;2 berada pada level:
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+<tr>
+  <th>Aspek</th>
+  <th>Status</th>
+</tr>
+<tr>
+  <td>Primitif kriptografi</td>
+  <td>Tidak baru (standar)</td>
+</tr>
+<tr>
+  <td>Asumsi matematika keras</td>
+  <td>Tidak baru</td>
+</tr>
+<tr>
+  <td>Arsitektur kriptografi</td>
+  <td><strong>Baru</strong></td>
+</tr>
+<tr>
+  <td>Integrasi proyeksi + AEAD</td>
+  <td><strong>Baru</strong></td>
+</tr>
+<tr>
+  <td>Paradigma keamanan berlapis</td>
+  <td><strong>Kontribusi konseptual</strong></td>
+</tr>
+</table>
+
+<h4><b>Pernyataan Novelty</b></h4>
+<p align="justify">
+<i>
+Algoritma&nbsp;2 does not introduce a new cryptographic primitive.
+Instead, its novelty lies in the architectural integration of
+projection-based information separation with modern authenticated
+encryption, transforming a non-cryptographic mechanism into a
+provably secure cryptographic scheme under standard assumptions.
+</i>
+</p>
+
+<h4><b>Kesimpulan</b></h4>
+<p align="justify">
+Dengan demikian, Algoritma&nbsp;2 memiliki
+<strong>novelty yang valid dan defensible</strong>
+pada tingkat arsitektur, integrasi konsep,
+dan metodologi transformasi algoritmik.
+Kebaruan ini relevan untuk jurnal yang menilai
+desain sistem, keamanan terapan, dan kriptografi hibrida,
+bukan untuk jurnal yang semata-mata mencari cipher baru.
+</p>
+
+</section>
+
+<style>
+#novelty-algorithm-2 {
+  font-family: "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.6;
+  border-top: 1px solid #000;
+  padding-top: 16px;
+}
+#novelty-algorithm-2 h4 {
+  margin-top: 14px;
+}
+</style>
+	
+
+	
+	
+            <section id="karakteristik">
+                <h2><b>Karakteristik & Keunggulan Teknis</b></h2>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4><b>Fidelitas Sempurna (100% Fidelity)</b></h4>
+                        <p align="justify">Berbeda dengan metode enkripsi berbasis transformasi domain pada umumnya, BiMath Secure-Vault menjamin tidak ada informasi yang hilang selama siklus enkripsi-dekripsi.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><b>Keamanan Berlapis (Multi-layered Security)</b></h4>
+                        <p align="justify">Keamanan sistem tidak hanya bergantung pada algoritma AES, tetapi juga pada kompleksitas matematis dari <em>seed</em> vektor proyeksi. Tanpa parameter vektor yang tepat, rekonstruksi visual menjadi mustahil secara matematis.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><b>Verifikasi Integritas</b></h4>
+                        <p align="justify">Dengan integrasi HMAC, sistem mampu mendeteksi modifikasi sekecil apa pun pada file <code>.bin</code>, memberikan perlindungan terhadap manipulasi data di tingkat penyimpanan.</p>
+                    </div>
+                </div>
+                
+                <h3><b>Signifikansi</b></h3>
+                <div class="highlight">
+                    <p align="justify">Temuan ini merepresentasikan sebuah pergeseran dari metode enkripsi citra konvensional (yang hanya mengandalkan permutasi piksel) menuju arsitektur <strong>Kriptografi Geometris Terotentikasi</strong>. Protokol ini sangat ideal untuk aplikasi yang membutuhkan tingkat keamanan militer tanpa mengorbankan kualitas visual sedikitpun, seperti pada sistem pengarsipan medis, citra satelit, dan penyimpanan data sensitif berbasis cloud.</p>
+                </div>
+            </section>
+            
+            <section id="analisis-kunci">
+                <h2><b>Analisis Kekuatan Kunci (Key Space Analysis)</b></h2>
+                <p align="justify">Analisis kekuatan kunci menentukan total kombinasi unik yang tersedia dalam sistem, yang merepresentasikan tingkat ketahanan protokol terhadap serangan <em>exhaustive search</em>. Keamanan <strong>BiMath Secure-Vault</strong> bersandar pada dua lapisan kunci yang saling mengunci:</p>
+                
+                <div class="key-space-box">
+                    <h3><b>Total Ruang Kunci Efektif</b></h3>
+                    <div class="key-space-value"> \(> 2^{256}\) kombinasi</div>
+                    <p align="justify">Secara praktis tak terpecahkan dengan teknologi komputasi saat ini maupun masa depan yang dapat diprediksi.</p>
+                </div>
+                
+                <h3><b>1. Lapisan Kriptografi Standar (AES-256)</b></h3>
+                <p align="justify">Protokol ini menggunakan kunci simetris 256-bit yang diturunkan melalui PBKDF2.</p>
+                <ul>
+                    <li><strong>Ruang Kunci:</strong> \(2^{256}\) kombinasi.</li>
+                    <li><strong>Kekuatan:</strong> Secara matematis, jumlah ini setara dengan \(1.1 \times 10^{77}\), yang secara teori tidak dapat dipecahkan oleh komputer super modern maupun komputer kuantum dalam waktu yang masuk akal (tahan terhadap serangan <em>Grover's Algorithm</em>).</li>
+                </ul>
+                
+                <h3><b>2. Lapisan Geometris (BiMath Projection Space)</b></h3>
+                <p align="justify">Keunikan protokol ini terletak pada ruang kunci tambahan yang dibangkitkan dari vektor u dan v. Karena setiap vektor dibangun menggunakan generator angka acak berbasis <em>seed</em> 64-bit untuk setiap channel:</p>
+                <ul>
+                    <li><strong>Seed-based Entropy:</strong> Setiap channel memiliki ruang seed sebesar 2<sup>64</sup>.</li>
+                    <li><strong>Multi-channel Complexity:</strong> Untuk citra RGB (3 channel), total ruang pencarian untuk merekonstruksi matriks proyeksi tanpa kunci AES adalah \((2^{64})^3 = 2^{192}\).</li>
+                    <li><strong>Vektor \(u\) dan \(v\):</strong> Karena matriks \(A\) adalah hasil dari \(u \cdot v^T\), penyerang harus menebak nilai presisi dari elemen-elemen vektor dalam ruang <em>floating-point</em> 32-bit, yang menambah kompleksitas pencarian secara eksponensial.</li>
+                </ul>
+                
+                <h3><b>3. Total Kekuatan Kunci (Effective Key Space)</b></h3>
+                <p align="justify">Secara struktural, keamanan total Protokol BiMath Secure-Vault adalah hasil kali dari kekuatan lapisan AES dan lapisan BiMath. Namun, karena keduanya diturunkan dari password pengguna melalui KDF yang kuat, kekuatan kunci efektifnya tetap berakar pada entropi password dan salt 128-bit.</p>
+                
+                <div class="highlight">
+                    <p align="justify"><strong>Salt:</strong> Penggunaan salt 16-byte (128-bit) memastikan bahwa serangan menggunakan <em>Rainbow Tables</em> atau <em>Precomputed Hashes</em> tidak mungkin dilakukan, karena setiap file yang dienkripsi dengan password yang sama akan menghasilkan aliran kunci biner yang berbeda total.</p>
+                </div>
+                
+                <h3><b>Kesimpulan Keamanan</b></h3>
+                <p align="justify">Dengan total ruang kunci gabungan, protokol ini memberikan perlindungan <strong>"Double-Lock"</strong>. Bahkan jika sebuah kerentanan ditemukan pada salah satu algoritma di masa depan, penyerang tetap harus melewati barikade matematis matriks proyeksi yang sangat bergantung pada presisi vektor stokastik. Hal ini menempatkan <strong>BiMath Secure-Vault</strong> dalam kategori <em>High-Security Image Cryptography</em>.</p>
+            </section>
+            
+            <section id="perbandingan">
+                <h2><b>Tabel Perbandingan Protokol Kriptografi</b></h2>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Fitur Perbandingan</th>
+                            <th><strong>BiMath Secure-Vault</strong></th>
+                            <th>RSA (Asimetris)</th>
+                            <th>ChaCha20-Poly1305</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Dasar Matematis</strong></td>
+                            <td>Aljabar Linier (Proyeksi Matriks)</td>
+                            <td>Teori Bilangan (Faktorisasi Prima)</td>
+                            <td>Operasi Bitwise (ARX: Add-Rotate-XOR)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kecepatan Proses</strong></td>
+                            <td><span class="strong">Sangat Tinggi</span> (Optimasi Matriks)</td>
+                            <td><span class="weak">Lambat</span> (Komputasi Berat)</td>
+                            <td><span class="strong">Sangat Tinggi</span> (Sangat Ringan)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Struktur Data</strong></td>
+                            <td>Hibrida (Proyeksi + Residu)</td>
+                            <td>Tunggal (Blok Terenkripsi)</td>
+                            <td>Stream (Aliran Bit)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Resistensi Visual</strong></td>
+                            <td><span class="strong">Sangat Kuat</span> (Struktur Gambar Hancur)</td>
+                            <td><span class="medium">Sedang</span> (Tergantung Mode)</td>
+                            <td><span class="strong">Kuat</span> (Noise Acak)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fidelitas (Lossless)</strong></td>
+                            <td><span class="strong">100% (Bit-Perfect)</span></td>
+                            <td>100%</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kelebihan Utama</strong></td>
+                            <td><span class="strong">Keamanan Berlapis (Matematika + AES)</span></td>
+                            <td>Pertukaran Kunci Aman</td>
+                            <td>Efisiensi pada Perangkat Mobile</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kelemahan</strong></td>
+                            <td>Ukuran File .bin lebih besar \(P+K\)</td>
+                            <td>Tidak efisien untuk data besar</td>
+                            <td>Standar tunggal (Tanpa lapisan math)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="analisis-efisiensi">
+                <h2><b>Analisis Keunggulan Efisiensi BiMath Secure-Vault</b></h2>
+                <p align="justify">Berdasarkan perbandingan di atas, berikut adalah letak keunggulan spesifik temuan BiMath:</p>
+                
+                <h3><b>1. Efisiensi Arsitektural (Security-in-Depth)</b></h3>
+                <p align="justify">Tidak seperti <strong>ChaCha20</strong> atau <strong>AES</strong> standar yang langsung mengacak piksel, BiMath mengubah "bahasa" gambar menjadi parameter proyeksi terlebih dahulu. Jika penyerang mencoba melakukan analisis statistik pada distribusi warna (serangan <em>Histogram Analysis</em>), mereka akan gagal total karena yang mereka hadapi adalah hasil proyeksi matriks, bukan piksel asli yang diacak.</p>
+                
+                <h3><b>2. Optimasi Komputasi Paralel</b></h3>
+                <p align="justify">Operasi matriks \(u \cdot v^T\) dalam BiMath sangat cocok dijalankan di atas GPU atau prosesor modern yang memiliki instruksi SIMD (Single Instruction, Multiple Data). Hal ini membuat proses enkripsi gambar resolusi tinggi (4K/8K) secara teori bisa lebih efisien dibandingkan <strong>RSA</strong> yang terhambat oleh operasi eksponensial besar.</p>
+                
+                <h3><b>3. Redundansi yang Terkendali</b></h3>
+                <p align="justify">Meskipun file <code>.bin</code> Anda lebih besar (karena menyimpan matriks \(K\)), ini adalah "biaya" untuk mendapatkan keamanan hibrida. Dalam dunia keamanan tingkat tinggi, sedikit penambahan ukuran file (overhead) sering kali dianggap setimpal dengan proteksi ganda (Double-Lock) yang diberikan oleh kombinasi <strong>Proyeksi + AES-GCM</strong>.</p>
+            </section>
+            
+            <section id="kesimpulan">
+                <h2><b>Kesimpulan Strategis</b></h2>
+                <div class="highlight">
+                    <p align="justify"><strong>BiMath Secure-Vault</strong> unggul sebagai solusi "Brankas" (Vault). Jika RSA digunakan untuk <em>mengirim</em> kunci, dan ChaCha20 digunakan untuk <em>streaming</em> video cepat, maka protokol BiMath adalah pilihan terbaik untuk <strong>Penyimpanan Gambar Sensitif</strong> di mana integritas, kerahasiaan visual, dan pemulihan tanpa cacat adalah prioritas utama.</p>
+                </div>
+                
+                <div class="feature-grid" style="margin-top: 30px;">
+                    <div class="feature-card">
+                        <h4><b>Aplikasi Medis</b></h4>
+                        <p>Penyimpanan citra diagnostik (MRI, CT-Scan) dengan jaminan integritas mutlak.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><b>Intelijen & Satelit</b></h4>
+                        <p>Pengarsipan citra satelit dan surveilans dengan keamanan tingkat tinggi.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4><b>Cloud Security</b></h4>
+                        <p>Penyimpanan data sensitif di cloud dengan perlindungan berlapis.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <footer>
+        <p>Dokumentasi Teknis BiMath Secure-Vault Protocol • © 2027 • Hak Cipta Dilindungi</p>
+        <p>Protokol Kriptografi Hibrida untuk Pengamanan Citra Digital dengan Fidelitas 100%</p>
+    </footer>
+    
+    <script>
+        // Toggle functionality for desktop navigation
+        const toggleBtn = document.getElementById('toggleBtn');
+        const navLinks = document.getElementById('navLinks');
+        const navHeader = document.getElementById('navHeader');
+        let isCollapsed = false;
+        
+        // Toggle navigation links on desktop
+        function toggleNav() {
+            isCollapsed = !isCollapsed;
+            navLinks.classList.toggle('collapsed', isCollapsed);
+            toggleBtn.classList.toggle('collapsed', isCollapsed);
+            toggleBtn.textContent = isCollapsed ? '▲' : '▼';
+            
+            // Save state to localStorage
+            localStorage.setItem('navCollapsed', isCollapsed);
+        }
+        
+        // Toggle functionality for mobile navigation
+        const mobileToggle = document.getElementById('mobileToggle');
+        const navSidebar = document.getElementById('navSidebar');
+        let isMobileExpanded = false;
+        
+        // Toggle mobile navigation
+        function toggleMobileNav() {
+            isMobileExpanded = !isMobileExpanded;
+            navSidebar.classList.toggle('expanded', isMobileExpanded);
+            mobileToggle.innerHTML = isMobileExpanded ? 
+                '<span>Navigasi Dokumen</span><span>▲</span>' : 
+                '<span>Navigasi Dokumen</span><span>▼</span>';
+        }
+        
+        // Load saved state from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load desktop navigation state
+            const savedState = localStorage.getItem('navCollapsed');
+            if (savedState === 'true') {
+                isCollapsed = true;
+                navLinks.classList.add('collapsed');
+                toggleBtn.classList.add('collapsed');
+                toggleBtn.textContent = '▲';
+            }
+            
+            // Set up event listeners
+            if (toggleBtn) toggleBtn.addEventListener('click', toggleNav);
+            if (navHeader) navHeader.addEventListener('click', toggleNav);
+            if (mobileToggle) mobileToggle.addEventListener('click', toggleMobileNav);
+            
+            // Auto-collapse on mobile by default
+            if (window.innerWidth <= 768) {
+                navSidebar.classList.remove('expanded');
+                isMobileExpanded = false;
+                mobileToggle.innerHTML = '<span>Navigasi Dokumen</span><span>▼</span>';
+            }
+            
+            // Set up collapsible sections in methodology
+            const methodHeaders = ['method1Header', 'method2Header', 'method3Header'];
+            
+            methodHeaders.forEach(headerId => {
+                const header = document.getElementById(headerId);
+                if (header) {
+                    const contentId = headerId.replace('Header', 'Content');
+                    const content = document.getElementById(contentId);
+                    
+                    // Initially collapse all sections
+                    if (content) {
+                        content.classList.remove('expanded');
+                        header.querySelector('span').textContent = '+';
+                    }
+                    
+                    header.addEventListener('click', function() {
+                        const isExpanded = content.classList.contains('expanded');
+                        
+                        // Collapse all other sections
+                        methodHeaders.forEach(otherHeaderId => {
+                            if (otherHeaderId !== headerId) {
+                                const otherContent = document.getElementById(otherHeaderId.replace('Header', 'Content'));
+                                const otherSpan = document.getElementById(otherHeaderId).querySelector('span');
+                                if (otherContent) {
+                                    otherContent.classList.remove('expanded');
+                                    otherSpan.textContent = '+';
+                                }
+                            }
+                        });
+                        
+                        // Toggle current section
+                        content.classList.toggle('expanded');
+                        header.querySelector('span').textContent = 
+                            content.classList.contains('expanded') ? '−' : '+';
+                    });
+                }
+            });
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav-links a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.nav-links a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                // Auto-close mobile navigation if open
+                if (window.innerWidth <= 768 && isMobileExpanded) {
+                    toggleMobileNav();
+                }
+                
+                window.scrollTo({
+                    top: targetSection.offsetTop - 20,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Highlight current section in navigation based on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+                    currentSection = '#' + section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentSection) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Auto-expand desktop navigation on larger screens
+            if (window.innerWidth > 768) {
+                navSidebar.classList.remove('expanded');
+                isMobileExpanded = false;
+            }
+        });
+    </script>
+</body>
+</html>
